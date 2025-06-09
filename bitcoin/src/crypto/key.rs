@@ -311,9 +311,9 @@ impl PrivateKey {
     pub fn fmt_wif(&self, fmt: &mut dyn fmt::Write) -> fmt::Result {
         let mut ret = [0; 34];
         ret[0] = match self.network {
-            Network::Bitcoin => 176,
-            Network::Testnet => 176,
-            Network::Signet | Network::Regtest => 176,
+            Network::Bitcoin => 158,
+            Network::Testnet => 241,
+            Network::Signet | Network::Regtest => 239,
         };
         ret[1..33].copy_from_slice(&self.inner[..]);
         let privkey = if self.compressed {
@@ -346,9 +346,9 @@ impl PrivateKey {
         };
 
         let network = match data[0] {
-            176 => Network::Bitcoin,
-            176 => Network::Regtest,
-            176 => Network::Testnet,
+            158 => Network::Bitcoin,
+            241 => Network::Testnet,
+            239 => Network::Regtest,
             x => {
                 return Err(Error::Base58(base58::Error::InvalidAddressVersion(x)));
             }

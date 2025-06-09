@@ -55,62 +55,56 @@ impl Params {
             Network::Bitcoin => Params {
                 network: Network::Bitcoin,
                 bip16_time: 1333238400,                 // Apr 1 2012
-
-                //https://github.com/LuckyCoinProj/luckycoinV3/blob/master/src/chainparams.cpp see ln 87
-
-                bip34_height: 0, // 
-                bip65_height:  8460, // 
-                bip66_height:  8460, // 
-                rule_change_activation_threshold: 9576, // 95%
+                bip34_height: 1034383,
+                bip65_height: 3464751,
+                bip66_height: 1034383,
+                rule_change_activation_threshold: 9576, // 95% of 10,080
                 miner_confirmation_window: 10080,
                 pow_limit: Target::MAX_ATTAINABLE_MAINNET,
-                pow_target_spacing: 60,            // 1 minutes.
-                pow_target_timespan: 4 * 60 * 60, // 4 hours.
+                pow_target_spacing: 60,            // 1 minute
+                pow_target_timespan: 60,           // 1 minute
                 allow_min_difficulty_blocks: false,
                 no_pow_retargeting: false,
             },
             Network::Testnet => Params {
                 network: Network::Testnet,
                 bip16_time: 1333238400,                 // Apr 1 2012
-                bip34_height: 0, // 0000000023b3a96d3484e5abb3755c413e7d41500f8e2a5c3f0dd01299cd8ef8
-                bip65_height: 8460, // 00000000007f6655f22f98e72ed80d8b06dc761d5da09df0fa1dc4be4f861eb6
-                bip66_height: 8460, // 000000002104c8c45e99a8853285a3b592602a3ccde2b832481da85e9e4ba182
-                rule_change_activation_threshold: 2880, // 75%
-                miner_confirmation_window: 2016,
+                bip34_height: 708658,
+                bip65_height: 1854705,
+                bip66_height: 708658,
+                rule_change_activation_threshold: 2880, // 2 days
+                miner_confirmation_window: 10080,
                 pow_limit: Target::MAX_ATTAINABLE_TESTNET,
-                pow_target_spacing: 60,            // 1 minutes.
-
-                //https://github.com/LuckyCoinProj/luckycoinV3/blob/master/src/chainparams.cpp see ln 93
-
-                pow_target_timespan: 20 * 60, // 4 hours.
+                pow_target_spacing: 60,            // 1 minute
+                pow_target_timespan: 60,           // 1 minute
                 allow_min_difficulty_blocks: true,
                 no_pow_retargeting: false,
             },
-            Network::Signet => Params {
+            Network::Signet => Params { // Dogecoin has no signet, using testnet params
                 network: Network::Signet,
                 bip16_time: 1333238400, // Apr 1 2012
-                bip34_height: 0,
-                bip65_height: 8460,
-                bip66_height: 8460,
-                rule_change_activation_threshold: 1916, // 95%
-                miner_confirmation_window: 2016,
+                bip34_height: 708658,
+                bip65_height: 1854705,
+                bip66_height: 708658,
+                rule_change_activation_threshold: 2880,
+                miner_confirmation_window: 10080,
                 pow_limit: Target::MAX_ATTAINABLE_SIGNET,
-                pow_target_spacing: 60,            // 10 minutes.
-                pow_target_timespan: 20 * 60, // 2 weeks.
-                allow_min_difficulty_blocks: false,
+                pow_target_spacing: 60,            // 1 minute
+                pow_target_timespan: 60,           // 1 minute
+                allow_min_difficulty_blocks: true,
                 no_pow_retargeting: false,
             },
             Network::Regtest => Params {
                 network: Network::Regtest,
                 bip16_time: 1333238400,  // Apr 1 2012
-                bip34_height: 0, // not activated on regtest
-                bip65_height: 8460,
-                bip66_height: 8460,                    // used only in rpc tests
-                rule_change_activation_threshold: 108, // 75%
-                miner_confirmation_window: 144,
+                bip34_height: 100000000, // not activated on regtest
+                bip65_height: 1351,
+                bip66_height: 1251,
+                rule_change_activation_threshold: 540, // 75%
+                miner_confirmation_window: 720,
                 pow_limit: Target::MAX_ATTAINABLE_REGTEST,
-                pow_target_spacing: 60,            // 1 second.
-                pow_target_timespan: 20 * 60, // 4 hours
+                pow_target_spacing: 1,            // 1 second
+                pow_target_timespan: 1,           // 1 second
                 allow_min_difficulty_blocks: true,
                 no_pow_retargeting: true,
             },

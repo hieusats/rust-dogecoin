@@ -204,14 +204,14 @@ impl Decodable for ServiceFlags {
 pub struct Magic(pub [u8; 4]);
 
 impl Magic {
-    /// Bitcoin mainnet network magic bytes.
+    /// Dogecoin mainnet network magic bytes.
     pub const BITCOIN: Self = Self([0xc0, 0xc0, 0xc0, 0xc0]);
-    /// Bitcoin testnet network magic bytes.
+    /// Dogecoin testnet network magic bytes.
     pub const TESTNET: Self = Self([0xfc, 0xc1, 0xb7, 0xdc]);
-    /// Bitcoin signet network magic bytes.
-    pub const SIGNET: Self = Self([0x0A, 0x03, 0xCF, 0x40]);
-    /// Bitcoin regtest network magic bytes.
-    pub const REGTEST: Self = Self([0xFA, 0xBF, 0xB5, 0xDA]);
+    /// Dogecoin signet network magic bytes. (Same as Testnet)
+    pub const SIGNET: Self = Self([0xfc, 0xc1, 0xb7, 0xdc]);
+    /// Dogecoin regtest network magic bytes.
+    pub const REGTEST: Self = Self([0xfa, 0xbf, 0xb5, 0xda]);
 
     /// Create network magic from bytes.
     pub fn from_bytes(bytes: [u8; 4]) -> Magic { Magic(bytes) }

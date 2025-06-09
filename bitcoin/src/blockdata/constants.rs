@@ -25,11 +25,11 @@ use crate::pow::CompactTarget;
 use crate::Amount;
 
 /// How many seconds between blocks we expect on average.
-pub const TARGET_BLOCK_SPACING: u32 = 600;
+pub const TARGET_BLOCK_SPACING: u32 = 60;
 /// How many blocks between diffchanges.
-pub const DIFFCHANGE_INTERVAL: u32 = 2016;
+pub const DIFFCHANGE_INTERVAL: u32 = 1;
 /// How much time on average should occur between diffchanges.
-pub const DIFFCHANGE_TIMESPAN: u32 = 14 * 24 * 3600;
+pub const DIFFCHANGE_TIMESPAN: u32 = 60;
 
 #[deprecated(since = "0.31.0", note = "Use Weight::MAX_BLOCK instead")]
 /// The maximum allowed weight for a block, see BIP 141 (network rule).
@@ -43,27 +43,27 @@ pub const MIN_TRANSACTION_WEIGHT: u32 = 4 * 60;
 pub const WITNESS_SCALE_FACTOR: usize = 4;
 /// The maximum allowed number of signature check operations in a block.
 pub const MAX_BLOCK_SIGOPS_COST: i64 = 80_000;
-/// Mainnet (bitcoin) pubkey address prefix.
-pub const PUBKEY_ADDRESS_PREFIX_MAIN: u8 = 47;
-/// Mainnet (bitcoin) script address prefix.
-pub const SCRIPT_ADDRESS_PREFIX_MAIN: u8 = 5;
-/// Test (signet, regtest) pubkey address prefix.
-pub const PUBKEY_ADDRESS_PREFIX_TEST: u8 = 47; // 0x71
-/// Test (tesnet, signet, regtest) script address prefix.
-pub const SCRIPT_ADDRESS_PREFIX_TEST: u8 = 5; // 0xc4
-// Regtest (luckycoincoin) pubkey address prefix.
-pub const PUBKEY_ADDRESS_PREFIX_REGTEST: u8 = 47; // 0x6f
+/// Mainnet (dogecoin) pubkey address prefix.
+pub const PUBKEY_ADDRESS_PREFIX_MAIN: u8 = 30;
+/// Mainnet (dogecoin) script address prefix.
+pub const SCRIPT_ADDRESS_PREFIX_MAIN: u8 = 22;
+/// Testnet pubkey address prefix.
+pub const PUBKEY_ADDRESS_PREFIX_TEST: u8 = 113;
+/// Testnet and Regtest script address prefix.
+pub const SCRIPT_ADDRESS_PREFIX_TEST: u8 = 196;
+/// Regtest pubkey address prefix.
+pub const PUBKEY_ADDRESS_PREFIX_REGTEST: u8 = 111;
 /// The maximum allowed script size.
 pub const MAX_SCRIPT_ELEMENT_SIZE: usize = 520;
 /// How may blocks between halvings.
-pub const SUBSIDY_HALVING_INTERVAL: u32 = 210_000;
+pub const SUBSIDY_HALVING_INTERVAL: u32 = 100_000;
 /// Maximum allowed value for an integer in Script.
 pub const MAX_SCRIPTNUM_VALUE: u32 = 0x80000000; // 2^31
 /// Number of blocks needed for an output from a coinbase transaction to be spendable.
-pub const COINBASE_MATURITY: u32 = 100;
+pub const COINBASE_MATURITY: u32 = 240;
 
-/// Constructs and returns the coinbase (and only) transaction of the Bitcoin genesis block.
-fn bitcoin_genesis_tx() -> Transaction {
+/// Constructs and returns the coinbase (and only) transaction of the Dogecoin genesis block.
+fn dogecoin_genesis_tx() -> Transaction {
     // Base
     let mut ret = Transaction {
         version: transaction::Version::ONE,
@@ -76,7 +76,7 @@ fn bitcoin_genesis_tx() -> Transaction {
     let in_script = script::Builder::new()
         .push_int(486604799)
         .push_int_non_minimal(4)
-        .push_slice(b"The Times 03/Jan/2009 Chancellor on brink of second bailout for banks")
+        .push_slice(b"Nintondo")
         .into_script();
     ret.input.push(TxIn {
         previous_output: OutPoint::null(),
@@ -86,10 +86,10 @@ fn bitcoin_genesis_tx() -> Transaction {
     });
 
     // Outputs
-    let script_bytes = hex!("04678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5f");
+    let script_bytes = hex!("040184710fa689ad5023690c80f3a49c8f13f8d45b8c857fbcbc8bc4a8e4d3eb4b10f4d4604fa08dce601aaf0f470216fe1b51850b4acf21b179c45070ac7b03a9");
     let out_script =
         script::Builder::new().push_slice(script_bytes).push_opcode(OP_CHECKSIG).into_script();
-    ret.output.push(TxOut { value: Amount::from_sat(50 * 100_000_000), script_pubkey: out_script });
+    ret.output.push(TxOut { value: Amount::from_sat(88 * 100_000_000), script_pubkey: out_script });
 
     // end
     ret
@@ -97,18 +97,18 @@ fn bitcoin_genesis_tx() -> Transaction {
 
 /// Constructs and returns the genesis block.
 pub fn genesis_block(network: Network) -> Block {
-    let txdata = vec![bitcoin_genesis_tx()];
-    let hash: sha256d::Hash = sha256d::Hash::from_slice(&hex!("6f80efd038566e1e3eab3e1d38131604d06481e77f2462235c6a9a94b1f8abf9")).unwrap();
+    let txdata = vec![dogecoin_genesis_tx()];
+    let hash: sha256d::Hash = sha256d::Hash::from_slice(&hex!("696a2ded0e2dd4365c7459b4a4af743d5e92c6da3229e6532cd605f6533f2a5b")).unwrap();
     let merkle_root = hash.into();
     match network {
-        Network::Bitcoin => Block {
+        Network::Bitcoin => Block { // Mainnet
             header: block::Header {
                 version: block::Version::ONE,
                 prev_blockhash: Hash::all_zeros(),
                 merkle_root,
-                time: 1369199888,
+                time: 1386325540,
                 bits: CompactTarget::from_consensus(0x1e0ffff0),
-                nonce: 11288888,
+                nonce: 99943,
                 aux_data: None,
             },
             txdata,
@@ -118,21 +118,21 @@ pub fn genesis_block(network: Network) -> Block {
                 version: block::Version::ONE,
                 prev_blockhash: Hash::all_zeros(),
                 merkle_root,
-                time: 1369199888,
+                time: 1391503289,
                 bits: CompactTarget::from_consensus(0x1e0ffff0),
-                nonce: 11288888,
+                nonce: 997879,
                 aux_data: None,
             },
             txdata,
         },
-        Network::Signet => Block {
+        Network::Signet => Block { // Dogecoin has no signet, using testnet params
             header: block::Header {
                 version: block::Version::ONE,
                 prev_blockhash: Hash::all_zeros(),
                 merkle_root,
-                time: 1369199888,
+                time: 1391503289,
                 bits: CompactTarget::from_consensus(0x1e0ffff0),
-                nonce: 11288888,
+                nonce: 997879,
                 aux_data: None,
             },
             txdata,
@@ -142,9 +142,9 @@ pub fn genesis_block(network: Network) -> Block {
                 version: block::Version::ONE,
                 prev_blockhash: Hash::all_zeros(),
                 merkle_root,
-                time: 1369199888,
-                bits: CompactTarget::from_consensus(0x1e0ffff0),
-                nonce: 11288888,
+                time: 1296688602,
+                bits: CompactTarget::from_consensus(0x207fffff),
+                nonce: 2,
                 aux_data: None,
             },
             txdata,
@@ -159,19 +159,16 @@ impl_array_newtype!(ChainHash, u8, 32);
 impl_bytes_newtype!(ChainHash, 32);
 
 impl ChainHash {
-    // Mainnet value can be verified at https://github.com/lightning/bolts/blob/master/00-introduction.md
-    //https://bitcoin.stackexchange.com/questions/74358/what-is-bitcoins-genesis-hash
-    /// `ChainHash` for mainnet bitcoin.
-
-    //Luckycoin as no test networks, so all of em are set to mainnet
-
-    pub const BITCOIN: Self = Self([27, 84, 81, 229, 169, 79, 203, 67, 48, 141, 29, 89, 244, 50, 250, 145, 36, 196, 19, 104, 88, 24, 251, 59, 182, 98, 144, 153, 88, 206, 123, 155]);
-    /// `ChainHash` for testnet bitcoin.
-    pub const TESTNET: Self = Self([27, 84, 81, 229, 169, 79, 203, 67, 48, 141, 29, 89, 244, 50, 250, 145, 36, 196, 19, 104, 88, 24, 251, 59, 182, 98, 144, 153, 88, 206, 123, 155]);
-    /// `ChainHash` for signet bitcoin.
-    pub const SIGNET: Self = Self([27, 84, 81, 229, 169, 79, 203, 67, 48, 141, 29, 89, 244, 50, 250, 145, 36, 196, 19, 104, 88, 24, 251, 59, 182, 98, 144, 153, 88, 206, 123, 155]);
-    /// `ChainHash` for regtest bitcoin.
-    pub const REGTEST: Self = Self([27, 84, 81, 229, 169, 79, 203, 67, 48, 141, 29, 89, 244, 50, 250, 145, 36, 196, 19, 104, 88, 24, 251, 59, 182, 98, 144, 153, 88, 206, 123, 155]);
+    // Mainnet value can be verified at https://dogechain.info/block/1a91e3dace36e2be3bf030a65679fe821aa1d6ef92e7c9902eb318182c355691
+    
+    /// `ChainHash` for mainnet dogecoin.
+    pub const BITCOIN: Self = Self([0x91, 0x56, 0x35, 0x2c, 0x18, 0x18, 0xb3, 0x2e, 0x90, 0xc9, 0xe7, 0x92, 0xef, 0xd6, 0xa1, 0x1a, 0x82, 0xfe, 0x79, 0x56, 0xa6, 0x30, 0xf0, 0x3b, 0xbe, 0xe2, 0x36, 0xce, 0xda, 0xe3, 0x91, 0x1a]);
+    /// `ChainHash` for testnet dogecoin.
+    pub const TESTNET: Self = Self([0x9e, 0x55, 0x50, 0x73, 0xd0, 0xc4, 0xf3, 0x64, 0x56, 0xdb, 0x89, 0x51, 0xf4, 0x49, 0x70, 0x4d, 0x54, 0x4d, 0x28, 0x26, 0xd9, 0xaa, 0x60, 0x63, 0x6b, 0x40, 0x37, 0x46, 0x26, 0x78, 0x0a, 0xbb]);
+    /// `ChainHash` for signet dogecoin.
+    pub const SIGNET: Self = Self([0x9e, 0x55, 0x50, 0x73, 0xd0, 0xc4, 0xf3, 0x64, 0x56, 0xdb, 0x89, 0x51, 0xf4, 0x49, 0x70, 0x4d, 0x54, 0x4d, 0x28, 0x26, 0xd9, 0xaa, 0x60, 0x63, 0x6b, 0x40, 0x37, 0x46, 0x26, 0x78, 0x0a, 0xbb]);
+    /// `ChainHash` for regtest dogecoin.
+    pub const REGTEST: Self = Self([0xa5, 0x73, 0xe9, 0x1c, 0x17, 0x72, 0x07, 0x6c, 0x0d, 0x40, 0xf7, 0x0e, 0x44, 0x08, 0xc8, 0x3a, 0x31, 0x70, 0x5f, 0x29, 0x6a, 0xe6, 0xe7, 0x62, 0x9d, 0x4a, 0xdc, 0xb5, 0xa3, 0x60, 0x21, 0x3d]);
 
     /// Returns the hash of the `network` genesis block for use as a chain hash.
     ///
